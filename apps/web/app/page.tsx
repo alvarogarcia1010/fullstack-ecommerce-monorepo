@@ -1,102 +1,115 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
-import styles from "./page.module.css";
+'use client';
 
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
-
-  return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
+import Image from 'next/image';
+import { Product } from '@monorepo/services';
+import { useCartStore } from '@monorepo/store';
+import { useProducts } from '@monorepo/hooks';
+import styles from './page.module.css';
 
 export default function Home() {
+  const { products, loading, error } = useProducts();
+  const { items, total, itemCount, addItem, removeItem, updateQuantity } = useCartStore();
+
+  const handleAddToCart = (product: Product) => {
+    addItem(product);
+  };
+
+  const handleRemoveFromCart = (productId: number) => {
+    removeItem(productId);
+  };
+
+  const handleUpdateQuantity = (productId: number, quantity: number) => {
+    updateQuantity(productId, quantity);
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <main className={styles.main}>
+          <h1>E-commerce Store</h1>
+          <p>Cargando productos...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.page}>
+        <main className={styles.main}>
+          <h1>E-commerce Store</h1>
+          <p>{error}</p>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.com/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+      <header className={styles.header}>
+        <h1>E-commerce Store</h1>
+        <div className={styles.cartInfo}>
+          <span>Carrito: {itemCount} items - ${total.toFixed(2)}</span>
         </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
+      </header>
+
+      <main className={styles.main}>
+        <div className={styles.productsGrid}>
+          {products.map((product) => {
+            const cartItem = items.find(item => item.product.id === product.id);
+            const quantity = cartItem?.quantity || 0;
+
+            return (
+              <div key={product.id} className={styles.productCard}>
+                <Image
+                  src={product.image}
+                  alt={product.title}
+                  width={200}
+                  height={200}
+                  className={styles.productImage}
+                />
+                <h3 className={styles.productTitle}>{product.title}</h3>
+                <p className={styles.productPrice}>${product.price}</p>
+                <p className={styles.productDescription}>{product.description}</p>
+                <div className={styles.productRating}>
+                  ⭐ {product.rating.rate} ({product.rating.count} reviews)
+                </div>
+                
+                {quantity > 0 ? (
+                  <div className={styles.quantityControls}>
+                    <button 
+                      onClick={() => handleUpdateQuantity(product.id, quantity - 1)}
+                      className={styles.quantityButton}
+                    >
+                      -
+                    </button>
+                    <span className={styles.quantity}>{quantity}</span>
+                    <button 
+                      onClick={() => handleUpdateQuantity(product.id, quantity + 1)}
+                      className={styles.quantityButton}
+                    >
+                      +
+                    </button>
+                    <button 
+                      onClick={() => handleRemoveFromCart(product.id)}
+                      className={styles.removeButton}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                ) : (
+                  <button 
+                    onClick={() => handleAddToCart(product)}
+                    className={styles.addButton}
+                  >
+                    Agregar al carrito
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.com?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.com →
-        </a>
-      </footer>
     </div>
   );
 }

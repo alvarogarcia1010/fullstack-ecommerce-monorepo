@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "@repo/ui": "*",
+    "@monorepo/hooks": "*",
+    "@monorepo/services": "*",
+    "@monorepo/store": "*",
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

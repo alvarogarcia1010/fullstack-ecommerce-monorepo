@@ -1,135 +1,206 @@
-# Turborepo starter
+# Monorepo E-commerce con Turbo Repo
 
-This Turborepo starter is maintained by the Turborepo core team.
+Este es un monorepo que incluye una aplicación web (Next.js) y una aplicación móvil (Expo) que comparten servicios y estado usando Zustand.
 
-## Using this example
-
-Run the following command:
-
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## Estructura del Proyecto
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+monorepo-ecommerce/
+├── apps/
+│   ├── web/                 # Aplicación web con Next.js
+│   └── mobile/              # Aplicación móvil con Expo
+├── packages/
+│   ├── hooks/               # Hooks compartidos (useProducts, etc.)
+│   ├── services/            # Servicios compartidos para API
+│   ├── store/               # Store de Zustand para carrito
+│   ├── ui/                  # Componentes UI compartidos
+│   ├── eslint-config/       # Configuración ESLint compartida
+│   └── typescript-config/   # Configuración TypeScript compartida
+└── ...
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## Características
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+- **Aplicación Web**: Next.js con TypeScript
+- **Aplicación Móvil**: Expo con React Native
+- **Hooks Compartidos**: Lógica de negocio reutilizable entre apps
+- **Servicios Compartidos**: API para productos usando FakeStore API
+- **Estado Global**: Zustand para manejo del carrito
+- **Gestión de Paquetes**: pnpm para mejor aislamiento de dependencias
+- **Monorepo**: Turbo Repo para gestión eficiente
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## Instalación
 
-### Develop
+```bash
+# Instalar pnpm si no lo tienes
+npm install -g pnpm
 
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+# Instalar dependencias
+pnpm install
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## Comandos Disponibles
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+### Desarrollo
+```bash
+# Ejecutar todas las aplicaciones en modo desarrollo
+pnpm run dev
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+# Ejecutar solo la aplicación web
+pnpm --filter web dev
+# O alternativamente:
+cd apps/web && pnpm dev
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+# Ejecutar solo la aplicación móvil
+pnpm --filter mobile start
+# O alternativamente:
+cd apps/mobile && pnpm start
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### Construcción
+```bash
+# Construir todas las aplicaciones
+pnpm run build
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+# Construir solo la aplicación web
+pnpm --filter web build
 ```
 
-## Useful Links
+### Linting y Type Checking
+```bash
+# Ejecutar linting en todo el proyecto
+pnpm run lint
 
-Learn more about the power of Turborepo:
+# Type checking en todo el proyecto
+pnpm run check-types
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+# Formatear código
+pnpm run format
+```
+
+## Aplicaciones
+
+### Aplicación Web (Next.js)
+- **Puerto**: 3000
+- **URL**: http://localhost:3000
+- Características:
+  - Lista de productos desde FakeStore API
+  - Carrito de compras con Zustand
+  - Interfaz responsive
+  - Gestión de cantidad de productos
+
+### Aplicación Móvil (Expo)
+- **Comando**: `cd apps/mobile && pnpm start`
+- Características:
+  - Lista de productos usando hook `useProducts` compartido
+  - Carrito de compras con Zustand
+  - Interfaz nativa móvil
+  - Alertas nativas para confirmaciones
+  - Compatible con Expo Go y simuladores
+
+## Packages Compartidos
+
+### Hooks Compartidos (`@monorepo/hooks`)
+- `useProducts()`: Hook para gestión de productos
+  - Retorna: `{ products, loading, error, refetch }`
+  - `products`: Array de productos
+  - `loading`: Estado de carga
+  - `error`: Mensaje de error si existe
+  - `refetch`: Función para recargar productos
+
+### API de Productos (`@monorepo/services`)
+- `productService.getProducts()`: Obtener todos los productos
+- `productService.getProduct(id)`: Obtener producto por ID
+- `productService.getProductsByCategory(category)`: Obtener productos por categoría
+
+### Store de Carrito (`@monorepo/store`)
+- `useCartStore()`: Hook para acceder al store
+- Métodos disponibles:
+  - `addItem(product, quantity?)`: Agregar producto al carrito
+  - `removeItem(productId)`: Eliminar producto del carrito
+  - `updateQuantity(productId, quantity)`: Actualizar cantidad
+  - `clearCart()`: Limpiar carrito
+  - `items`: Array de items en el carrito
+  - `total`: Total del carrito
+  - `itemCount`: Cantidad total de items
+
+### Componentes UI (`@repo/ui`)
+- Componentes UI compartidos entre aplicaciones
+- Button, Card, Code y otros componentes reutilizables
+
+## API Externa
+
+El proyecto utiliza la [FakeStore API](https://fakestoreapi.com/products) para obtener los productos.
+
+## Tecnologías Utilizadas
+
+- **Turbo Repo**: Gestión del monorepo
+- **pnpm**: Gestión de paquetes con aislamiento de dependencias
+- **Next.js**: Framework web
+- **Expo**: Framework móvil
+- **TypeScript**: Tipado estático
+- **Zustand**: Estado global
+- **Axios**: Cliente HTTP
+- **React**: Biblioteca de UI
+- **ESLint**: Linting
+- **Prettier**: Formateo de código
+
+## Desarrollo
+
+1. Clona el repositorio
+2. Instala pnpm: `npm install -g pnpm`
+3. Ejecuta `pnpm install`
+4. Para desarrollo web: `pnpm --filter web dev`
+5. Para desarrollo móvil: `pnpm --filter mobile start`
+
+### Comandos útiles de pnpm en monorepos
+```bash
+# Ejecutar comando en una app específica
+pnpm --filter mobile start
+pnpm --filter web dev
+
+# Agregar dependencia a una app específica
+pnpm --filter mobile add react-navigation
+pnpm --filter web add @next/font
+
+# Instalar en todas las apps
+pnpm install
+
+# Ver dependencias del workspace
+pnpm list -r --depth=0
+```
+
+## Estructura de Datos
+
+### Producto
+```typescript
+interface Product {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  image: string;
+  rating: {
+    rate: number;
+    count: number;
+  };
+}
+```
+
+### Item del Carrito
+```typescript
+interface CartItem {
+  product: Product;
+  quantity: number;
+}
+```
+
+## Beneficios del Monorepo
+
+- **Código Reutilizable**: Hooks, servicios y componentes compartidos entre apps
+- **Tipado Compartido**: Interfaces TypeScript consistentes
+- **Desarrollo Unificado**: Un solo repositorio para web y móvil
+- **Gestión de Dependencias**: pnpm con aislamiento y deduplicación
+- **CI/CD Optimizado**: Turbo Repo para builds incrementales
+- **Consistencia**: Configuración ESLint y TypeScript compartida
